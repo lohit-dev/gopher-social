@@ -1,4 +1,4 @@
-// Package server serves the entire backend
+// Package server starts the server
 package server
 
 import (

@@ -1,5 +1,7 @@
 DATABASE_URL ?= postgres://social:social@localhost:5432/gopher-social?sslmode=disable&connect_timeout=5
+PORT ?= 8080
 export DATABASE_URL
+export PORT
 
 .PHONY: up down build run test migrate
 
@@ -15,7 +17,7 @@ migrate-create:
 
 build:
 	mkdir -p bin
-	go build -o bin/api ./cmd/api
+	go build -o bin/api ./cmd/server
 
 run: build
 	./bin/api
