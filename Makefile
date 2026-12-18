@@ -15,6 +15,15 @@ migrate-create:
 	mkdir -p migrations
 	goose -dir migrations create $(name) sql
 
+migrate-up:
+	go run ./cmd/migrate up
+
+migrate-down:
+	go run ./cmd/migrate down
+
+migrate-status:
+	go run ./cmd/migrate status
+
 build:
 	mkdir -p bin
 	go build -o bin/api ./cmd/server
