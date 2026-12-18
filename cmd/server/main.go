@@ -10,6 +10,7 @@ import (
 	"github.com/joho/godotenv"
 
 	"github.com/gopher-social/internal/config"
+	"github.com/gopher-social/internal/database"
 	"github.com/gopher-social/internal/server"
 	"github.com/gopher-social/internal/store"
 )
@@ -34,8 +35,17 @@ func run() error {
 		return err
 	}
 
-	db := store.Store{}
-	app := server.New(cfg.Port, cfg.Logger, db)
+	pool, err := database.New(ctx, cfg.DatabaseURL)
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+
+	if err := database.Migrate(ctx, pool); err != nil {
+		return err
+	}
+
+	app := server.New(cfg.Port, cfg.Logger, store.New(pool))
 	if err := app.Run(ctx); err != nil {
 		return err
 	}

@@ -3,7 +3,7 @@ PORT ?= 8080
 export DATABASE_URL
 export PORT
 
-.PHONY: up down build run test migrate
+.PHONY: up down build run test migrate-create
 
 up:
 	docker compose up -d --wait

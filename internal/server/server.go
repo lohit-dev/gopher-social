@@ -22,7 +22,7 @@ type Server struct {
 	Logger *zap.Logger
 }
 
-func New(port string, logger *zap.Logger, store store.Store) *Server {
+func New(port string, logger *zap.Logger, store *store.Store) *Server {
 	s := &Server{
 		Port:   port,
 		Router: chi.NewRouter(),
@@ -41,26 +41,18 @@ func (s *Server) setupMiddleware() {
 	s.Router.Use(middleware.Timeout(60 * time.Second))
 }
 
-func (s *Server) setupRoutes(_ store.Store) {
+func (s *Server) setupRoutes(_ *store.Store) {
 	s.Router.Get("/health", func(w http.ResponseWriter, r *http.Request) {
 		msg := map[string]string{
 			"status": "online",
 		}
-
 		json.NewEncoder(w).Encode(msg)
 	})
-
 }
 
 func (s *Server) Run(ctx context.Context) error {
 	defer s.Logger.Sync()
 	s.Logger.Info("starting server", zap.String("Port", s.Port))
-
-	// for simple applications that doesn't need any gracefull shutdown
-	// if err := http.ListenAndServe(":"+s.Port, s.Router); err != nil {
-	// 	s.Logger.Error("Server starting failed", zap.Error(err))
-	// 	return err
-	// }
 
 	errChan := make(chan error, 1)
 	srv := &http.Server{
